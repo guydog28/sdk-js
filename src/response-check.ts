@@ -1,8 +1,8 @@
 /**
- * Presence checks for Context operation responses.
+ * Presence and JSON kind checks for Context operation responses.
  *
- * A 200 whose body lacks a member the contract requires is a failure, whether
- * the member is on the envelope or three levels down inside the result. The
+ * A 200 with a missing required member or a value of the wrong kind is a
+ * failure, whether it is on the envelope or nested inside the result. The
  * client has to find that before the response is filed in the cache: under a
  * version pin a filed entry never expires, so a body that decoded to a zero
  * value would answer wrongly for the life of the client.
@@ -15,18 +15,18 @@
 import { ErrorCodes, EzClassifyError } from './errors';
 import { OPERATION_RESPONSE_SHAPES, RESPONSE_SHAPES } from './response-shapes';
 
+type JsonKind =
+    'object' | 'array' | 'string' | 'boolean' | 'integer' | 'number' | 'null';
+
 /**
- * What a response value has to satisfy, reduced to presence.
- *
- * Only what a client can check without a schema engine is kept: which members
- * are required, which members and collections carry requirements of their own,
- * and whether null is a legal value.
+ * The required members, nested shapes, JSON kinds, and nullability of a
+ * response value.
  *
  * @internal
  */
 export interface ResponseShape {
-    /** The value must be an object or an array before its parts are read. */
-    readonly kind?: 'object' | 'array';
+    /** The kind or kinds the value must match. */
+    readonly kind?: JsonKind | readonly JsonKind[];
     /** Members the value must carry. */
     readonly required?: readonly string[];
     /** Shapes of the members that carry requirements of their own. */
@@ -58,12 +58,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function matchesKind(value: unknown, kind: JsonKind): boolean {
+    switch (kind) {
+        case 'object':
+            return isRecord(value);
+        case 'array':
+            return Array.isArray(value);
+        case 'integer':
+            return Number.isInteger(value);
+        case 'number':
+            return Number.isFinite(value);
+        case 'null':
+            return value === null;
+        default:
+            return typeof value === kind;
+    }
+}
+
 /**
  * Find the first place a value falls short of a shape.
  *
  * A null in an optional member counts as absent, which is how the wire spells
  * it. A null in a required member is a missing member unless the contract
- * allows null there.
+ * allows null there. Collection entries must satisfy their declared shape.
  *
  * @param value - The decoded JSON value
  * @param shape - What it has to satisfy
@@ -79,9 +96,17 @@ export function findShapeViolation(
 ): string | undefined {
     const resolved = resolveShape(shape);
     if (resolved === undefined) return undefined;
+    if (value === null && resolved.nullable) return undefined;
+    const kind = resolved.kind;
+    if (kind !== undefined) {
+        const valid =
+            typeof kind === 'string'
+                ? matchesKind(value, kind)
+                : kind.some((choice) => matchesKind(value, choice));
+        if (!valid) return pointer;
+    }
 
-    if (resolved.kind === 'array') {
-        if (!Array.isArray(value)) return pointer;
+    if (Array.isArray(value)) {
         const items = resolved.items;
         if (items === undefined) return undefined;
         for (let index = 0; index < value.length; index += 1) {
@@ -99,8 +124,7 @@ export function findShapeViolation(
         return undefined;
     }
 
-    if (resolved.kind === 'object') {
-        if (!isRecord(value)) return pointer;
+    if (isRecord(value)) {
         for (const name of resolved.required ?? []) {
             const member = value[name];
             if (!Object.hasOwn(value, name) || member === undefined) {
@@ -125,7 +149,6 @@ export function findShapeViolation(
         }
         if (resolved.values !== undefined) {
             for (const [name, member] of Object.entries(value)) {
-                if (member == null) continue;
                 const violation = findShapeViolation(
                     member,
                     resolved.values,
@@ -162,8 +185,8 @@ function operationKey(method: string, path: string): string | undefined {
 }
 
 /**
- * Refuse a Context operation response that lacks a member the contract
- * requires.
+ * Refuse a Context operation response with an absent required member or a value
+ * of the wrong kind.
  *
  * A path that is not a Context operation, or that the contract declares no
  * shape for, passes untouched.
@@ -171,7 +194,7 @@ function operationKey(method: string, path: string): string | undefined {
  * @param method - The request method
  * @param path - The request path, with its query
  * @param body - The decoded response body
- * @throws {EzClassifyError} When a required member is missing at any depth
+ * @throws {EzClassifyError} When a value is missing or has the wrong kind
  * @internal
  */
 export function assertResponseShape(

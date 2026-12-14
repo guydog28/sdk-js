@@ -161,3 +161,168 @@ describe('a 200 whose body is not a JSON answer is never kept', () => {
         }
     });
 });
+
+it('rejects a non-boolean validation verdict before it can reach the cache', async () => {
+    const caseId = 'ctx-scheme-validate.ok';
+    const transport = new PlanTransport(
+        corpus,
+        'denial.context-without-carrier',
+        { kind: 'versioned', version: '1.0.0' },
+    );
+    const fetchImpl: typeof fetch = async (input, init) => {
+        const response = await transport.fetch(input, init);
+        if (
+            !String(input).endsWith('/scheme/validate') ||
+            transport.countFor(caseId) !== 1
+        )
+            return response;
+        const body = (await response.json()) as { result: { valid: unknown } };
+        body.result.valid = 1;
+        return Response.json(body, { headers: response.headers });
+    };
+    const client = new EzClassifyClient(PLAN_BASE_URL, {
+        contextId: 'ez-full',
+        contextToken: 'conformance-context-carrier',
+        contextVersion: '1.0.0',
+        fetchImpl,
+    });
+    try {
+        await expect(client.scheme.validate('OPEN')).rejects.toMatchObject({
+            code: ErrorCodes.MALFORMED_RESPONSE,
+            message: expect.stringContaining('/result/valid'),
+        });
+
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+            const answer = await client.scheme.validate('OPEN');
+            expect(answer.valid).toBe(true);
+        }
+        expect(transport.countFor(caseId)).toBe(2);
+    } finally {
+        client.destroy();
+    }
+});
+
+interface MalformedValueCase {
+    caseId: string;
+    contextId: string;
+    pointer: string;
+    mutate: (result: Record<string, unknown>) => void;
+    call: (client: EzClassifyClient) => Promise<unknown>;
+    expected: object;
+}
+
+const MALFORMED_VALUES: MalformedValueCase[] = [
+    {
+        caseId: 'ctx-crosswalk-translate.translated',
+        contextId: 'ez-crosswalk',
+        pointer: '/result/status',
+        mutate: (result) => {
+            result.status = 1;
+        },
+        call: (client) =>
+            client.context.translate({
+                crosswalkId: 'ez-test-to-ez-gated',
+                marking: 'OPEN',
+            }),
+        expected: { result: { status: 'complete' } },
+    },
+    {
+        caseId: 'ctx-crosswalk-translate.forbidden',
+        contextId: 'ez-crosswalk',
+        pointer: '/result/source/valid',
+        mutate: (result) => {
+            (result.source as Record<string, unknown>).valid = 1;
+        },
+        call: (client) =>
+            client.context.translate({
+                crosswalkId: 'ez-test-to-ez-gated',
+                marking: 'SENSITIVE',
+            }),
+        expected: { result: { status: 'forbidden', source: { valid: true } } },
+    },
+    {
+        caseId: 'ctx-scheme-process.outputs-and-options',
+        contextId: 'ez-full',
+        pointer: '/result/renders/default',
+        mutate: (result) => {
+            (result.renders as Record<string, unknown>).default = null;
+        },
+        call: (client) =>
+            client.scheme.process('OPEN', {
+                outputs: ['default'],
+                suggestFor: ['level'],
+            }),
+        expected: { renders: { default: { rendered: 'OPEN' } } },
+    },
+];
+
+it.each(MALFORMED_VALUES)(
+    'rejects a malformed value at $pointer from $caseId',
+    async ({ caseId, contextId, pointer, mutate, call, expected }) => {
+        const transport = new PlanTransport(
+            corpus,
+            'denial.context-without-carrier',
+            { kind: 'versioned', version: '1.0.0' },
+        );
+        let replaced = false;
+        const fetchImpl: typeof fetch = async (input, init) => {
+            const response = await transport.fetch(input, init);
+            if (replaced || transport.countFor(caseId) !== 1) return response;
+            replaced = true;
+            const body = (await response.json()) as {
+                result: Record<string, unknown>;
+            };
+            mutate(body.result);
+            return Response.json(body, { headers: response.headers });
+        };
+        const client = new EzClassifyClient(PLAN_BASE_URL, {
+            contextId,
+            contextToken: 'conformance-context-carrier',
+            contextVersion: '1.0.0',
+            fetchImpl,
+        });
+        try {
+            await expect(call(client)).rejects.toMatchObject({
+                code: ErrorCodes.MALFORMED_RESPONSE,
+                message: expect.stringContaining(pointer),
+            });
+            expect(await call(client)).toMatchObject(expected);
+            expect(transport.countFor(caseId)).toBe(2);
+        } finally {
+            client.destroy();
+        }
+    },
+);
+
+it('checks entries in the array form of a category sort order', async () => {
+    const caseId = 'ctx-scheme-categories.ok';
+    const transport = new PlanTransport(
+        corpus,
+        'denial.context-without-carrier',
+        { kind: 'versioned', version: '1.0.0' },
+    );
+    const fetchImpl: typeof fetch = async (input, init) => {
+        const response = await transport.fetch(input, init);
+        if (!String(input).endsWith('/scheme/categories')) return response;
+        const body = (await response.json()) as { sort?: unknown }[];
+        body[0]!.sort = transport.countFor(caseId) === 1 ? [1] : ['position'];
+        return Response.json(body, { headers: response.headers });
+    };
+    const client = new EzClassifyClient(PLAN_BASE_URL, {
+        contextId: 'ez-presets',
+        contextToken: 'conformance-context-carrier',
+        contextVersion: '1.0.0',
+        fetchImpl,
+    });
+    try {
+        await expect(client.scheme.fetchProfile()).rejects.toMatchObject({
+            code: ErrorCodes.MALFORMED_RESPONSE,
+            message: expect.stringContaining('/0/sort/0'),
+        });
+        const profile = await client.scheme.fetchProfile();
+        expect(profile.categories[0]?.sort).toEqual(['position']);
+        expect(transport.countFor(caseId)).toBe(2);
+    } finally {
+        client.destroy();
+    }
+});

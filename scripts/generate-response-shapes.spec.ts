@@ -81,6 +81,7 @@ const SPEC = {
                 properties: {
                     result: { $ref: '#/components/schemas/Result' },
                     note: { type: 'string' },
+                    context: { description: 'Opaque payload' },
                 },
             },
             Result: {
@@ -105,10 +106,35 @@ const SPEC = {
                                     {
                                         type: 'object',
                                         required: ['kind', 'a'],
+                                        properties: {
+                                            kind: {
+                                                $ref: '#/components/schemas/Kind',
+                                            },
+                                            a: { type: 'boolean' },
+                                            linked: {
+                                                $ref: '#/components/schemas/Item',
+                                            },
+                                            code: {
+                                                anyOf: [
+                                                    {
+                                                        $ref: '#/components/schemas/Kind',
+                                                    },
+                                                    { type: 'null' },
+                                                ],
+                                            },
+                                        },
                                     },
                                     {
                                         type: 'object',
                                         required: ['kind', 'b'],
+                                        properties: {
+                                            kind: { type: 'string' },
+                                            b: { type: 'integer' },
+                                            linked: {
+                                                $ref: '#/components/schemas/Item',
+                                            },
+                                            code: { type: 'string' },
+                                        },
                                     },
                                 ],
                             },
@@ -118,11 +144,39 @@ const SPEC = {
                                     $ref: '#/components/schemas/Item',
                                 },
                             },
+                            count: { type: ['integer', 'null'] },
+                            label: { type: ['string', 'number'] },
+                            choice: {
+                                anyOf: [
+                                    { type: 'boolean' },
+                                    { type: 'string' },
+                                    { type: 'null' },
+                                ],
+                            },
+                            nameOrNames: {
+                                anyOf: [
+                                    { type: 'string' },
+                                    {
+                                        type: 'array',
+                                        items: { type: 'string' },
+                                    },
+                                ],
+                            },
+                            unconstrainedArray: {
+                                anyOf: [
+                                    { type: 'array' },
+                                    {
+                                        type: 'array',
+                                        items: { type: 'string' },
+                                    },
+                                ],
+                            },
                         },
                     },
                 ],
             },
             Base: { type: 'object', required: ['id'] },
+            Kind: { type: 'string', enum: ['one'] },
             Item: {
                 type: 'object',
                 required: ['name'],
@@ -182,12 +236,42 @@ describe('buildResponseShapes', () => {
         expect(shapes.Result.properties.either).toEqual({
             kind: 'object',
             required: ['kind'],
+            properties: {
+                code: { kind: 'string', nullable: true },
+                kind: { kind: 'string' },
+                linked: 'Item',
+            },
         });
     });
 
-    it('drops members that ask nothing of the client', () => {
-        expect(shapes.Envelope.properties).not.toHaveProperty('note');
-        expect(shapes.Item).toEqual({ kind: 'object', required: ['name'] });
+    it('keeps declared scalar kinds and drops unconstrained members', () => {
+        expect(shapes.Envelope.properties).not.toHaveProperty('context');
+        expect(shapes.Envelope.properties.note).toEqual({ kind: 'string' });
+        expect(shapes.Item.properties.text).toEqual({ kind: 'string' });
+    });
+
+    it('keeps type-list and union alternatives alongside nullability', () => {
+        expect(shapes.Result.properties.count).toEqual({
+            kind: 'integer',
+            nullable: true,
+        });
+        expect(shapes.Result.properties.label).toEqual({
+            kind: ['string', 'number'],
+        });
+        expect(shapes.Result.properties.choice).toEqual({
+            kind: ['boolean', 'string'],
+            nullable: true,
+        });
+    });
+
+    it('keeps item kinds from array branches without narrowing an unconstrained branch', () => {
+        expect(shapes.Result.properties.nameOrNames).toEqual({
+            kind: ['string', 'array'],
+            items: { kind: 'string' },
+        });
+        expect(shapes.Result.properties.unconstrainedArray).toEqual({
+            kind: 'array',
+        });
     });
 
     it('terminates on a schema that contains itself', () => {

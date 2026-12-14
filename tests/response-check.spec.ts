@@ -1,6 +1,6 @@
 /**
- * The presence checks a Context operation response goes through before any
- * caller, or the response cache, can hold it.
+ * The shape checks a Context operation response goes through before any caller,
+ * or the response cache, can hold it.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -27,7 +27,8 @@ describe('findShapeViolation', () => {
                     properties: { tags: { kind: 'array', items: 'Tag' } },
                 },
             },
-            pinned: { kind: 'object', required: ['at'], nullable: true },
+            count: { kind: 'integer', nullable: true },
+            pinned: { kind: 'object', required: ['at'] },
         },
     };
 
@@ -48,9 +49,13 @@ describe('findShapeViolation', () => {
     });
 
     it('treats a null in a required member as missing unless null is allowed', () => {
+        const requiredCount = { ...shape, required: ['id', 'items', 'count'] };
         expect(findShapeViolation({ id: null, items: [] }, shape)).toBe('/id');
         expect(
-            findShapeViolation({ id: 'a', items: [], pinned: null }, shape),
+            findShapeViolation(
+                { id: 'a', items: [], count: null },
+                requiredCount,
+            ),
         ).toBeUndefined();
     });
 
@@ -76,6 +81,34 @@ describe('findShapeViolation', () => {
             findShapeViolation({ level: { suggestions: [] }, other: {} }, map),
         ).toBe('/other/suggestions');
     });
+
+    it('accepts null in a map whose value type admits it', () => {
+        expect(
+            findShapeViolation(
+                { optional: null },
+                { kind: 'object', values: { kind: 'boolean', nullable: true } },
+            ),
+        ).toBeUndefined();
+    });
+
+    it.each([
+        [{ kind: 'number' }, 2.5, '2.5'],
+        [{ kind: 'integer' }, 2, 2.5],
+        [{ kind: 'boolean' }, false, 1],
+        [{ kind: ['string', 'number'] }, 'code', true],
+        [{ kind: 'array', items: { kind: 'string' } }, ['tag'], [1]],
+        [
+            { kind: 'object', values: { kind: 'boolean' } },
+            { a: false },
+            { a: 1 },
+        ],
+    ] satisfies [ResponseShape, unknown, unknown][])(
+        'checks scalar kinds for %j',
+        (scalarShape, valid, invalid) => {
+            expect(findShapeViolation(valid, scalarShape)).toBeUndefined();
+            expect(findShapeViolation(invalid, scalarShape)).toBeDefined();
+        },
+    );
 });
 
 describe('assertResponseShape', () => {

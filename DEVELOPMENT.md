@@ -133,8 +133,8 @@ written only when the stamp changes, so a test run does not move its
 modification time and a finished build does not look stale afterward.
 
 The same three scripts regenerate [`src/response-shapes.ts`](src/response-shapes.ts) next
-([`scripts/generate-response-shapes.mjs`](scripts/generate-response-shapes.mjs)): the members the contract requires of
-every Context operation response, reduced out of [`vendor/spec/openapi.yaml`](vendor/spec/openapi.yaml).
+([`scripts/generate-response-shapes.mjs`](scripts/generate-response-shapes.mjs)): required members and JSON kinds for
+Context operation responses, taken from [`vendor/spec/openapi.yaml`](vendor/spec/openapi.yaml).
 [`src/response-check.ts`](src/response-check.ts) reads them to refuse a malformed 200 before the cache
 can file it. Generated, never hand-edited, and written only when its bytes
 change.

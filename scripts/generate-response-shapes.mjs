@@ -9,10 +9,10 @@
  * files it, so the checks have to come from the contract itself rather than
  * from a hand-kept list that drifts. For each operation the file holds the
  * response schema reduced to: the members it requires, the members and
- * collections that carry requirements of their own, and whether a value may be
- * null. Everything else in a schema (descriptions, formats, enums, scalar
- * types) is not a presence question and is dropped. A union is kept only as far
- * as its branches agree: the members every object branch requires.
+ * collections that carry requirements of their own, their JSON kinds, and
+ * whether a value may be null. Descriptions, formats, and enum values are
+ * dropped. A union keeps the permitted kinds and constraints shared by its
+ * object or array branches.
  *
  * Run via: node scripts/generate-response-shapes.mjs
  *
@@ -35,7 +35,8 @@ const clientDir = resolve(here, '..');
 const CONTEXT_BASE = '/v1/ctx/{ctxId}/{version}/';
 
 /**
- * Reduce a schema to the presence requirements a response must satisfy.
+ * Reduce a schema to the presence and kind requirements a response must
+ * satisfy.
  *
  * Builds one table entry per named schema so a recursive schema terminates and
  * a schema shared by many operations is stored once.
@@ -80,7 +81,7 @@ class ShapeCompiler {
 
     /** @param {any} schema - A schema object with no `$ref` of its own. */
     inline(schema) {
-        const nullable = isNullable(schema);
+        let nullable = isNullable(schema);
         const parts = [];
         if (Array.isArray(schema.allOf)) {
             for (const branch of schema.allOf) {
@@ -90,52 +91,99 @@ class ShapeCompiler {
         const union = schema.anyOf ?? schema.oneOf;
         if (Array.isArray(union)) {
             const branches = union.filter((branch) => !isNullType(branch));
-            if (branches.length < union.length) {
+            if (branches.length === 1 && branches.length < union.length) {
                 // `X | null`: the non-null branches describe the value.
-                return this.nullableOf(branches, nullable);
+                return this.nullableOf(branches[0]);
             }
-            const common = this.commonRequired(branches);
-            if (common.length > 0) {
-                parts.push({ kind: 'object', required: common });
-            }
+            const resolved = branches.map((branch) =>
+                this.resolvedParts(branch),
+            );
+            nullable ||=
+                branches.length < union.length ||
+                resolved.some((branch) => branch.nullable);
+            parts.push({
+                kind: unionKind(resolved),
+                ...this.commonObjectParts(resolved),
+                items: this.commonArrayItems(resolved),
+            });
         }
         parts.push(this.ownParts(schema));
-        return this.merge(parts, nullable || hasNullBranch(union));
+        return this.merge(parts, nullable);
     }
 
     /**
      * The shape of `X | null`.
      *
-     * @param {any[]} branches - The non-null branches.
-     * @param {boolean} alreadyNullable - Whether the schema also says null.
+     * @param {any} branch - The non-null branch.
      */
-    nullableOf(branches, alreadyNullable) {
-        if (branches.length !== 1) {
-            // A union of several non-null types: nothing shared to check, but
-            // the value may be null.
-            return alreadyNullable || branches.length > 0
-                ? { nullable: true }
-                : null;
-        }
-        const inner = this.compile(branches[0]);
+    nullableOf(branch) {
+        const inner = this.compile(branch);
         if (inner === null) return { nullable: true };
         // A reference stays a reference; nullability is carried beside it.
         if (typeof inner === 'string') return { ref: inner, nullable: true };
         return { ...inner, nullable: true };
     }
 
-    /** Required members every object branch of a union shares. */
-    commonRequired(branches) {
-        let common = null;
-        for (const branch of branches) {
-            const resolved = this.resolvedParts(branch);
-            if (resolved.kind !== 'object') return [];
-            common =
-                common === null
-                    ? [...resolved.required]
-                    : common.filter((name) => resolved.required.includes(name));
+    /** Member name and value constraints shared by the object branches. */
+    commonObjectParts(branches) {
+        const [first, ...rest] = branches;
+        if (!first || branches.some((branch) => branch.kind !== 'object')) {
+            return {};
         }
-        return common ?? [];
+        const required = first.required.filter((name) =>
+            rest.every((branch) => branch.required.includes(name)),
+        );
+        const properties = {};
+        for (const [name, shape] of Object.entries(first.properties)) {
+            if (
+                !rest.every((branch) => Object.hasOwn(branch.properties, name))
+            ) {
+                continue;
+            }
+            const shared = this.sharedMember([
+                shape,
+                ...rest.map((branch) => branch.properties[name]),
+            ]);
+            if (shared) properties[name] = shared;
+        }
+        return { required, properties };
+    }
+
+    /** Keep item constraints only if every branch that admits arrays has them. */
+    commonArrayItems(branches) {
+        const arrays = branches.filter(
+            ({ kind }) =>
+                kind === undefined ||
+                kind === 'array' ||
+                (Array.isArray(kind) && kind.includes('array')),
+        );
+        if (
+            arrays.length === 0 ||
+            arrays.some(({ items }) => items === undefined)
+        ) {
+            return undefined;
+        }
+        return this.sharedMember(arrays.map(({ items }) => items)) ?? undefined;
+    }
+
+    /** Keep an identical shape whole. Differing definitions share only kinds. */
+    sharedMember(members) {
+        const [first, ...rest] = members;
+        const signature = JSON.stringify(first);
+        if (rest.every((member) => JSON.stringify(member) === signature)) {
+            return first;
+        }
+        const resolved = members.map((member) => {
+            const shape =
+                typeof member === 'string' ? this.defs.get(member) : member;
+            if (!shape?.ref) return shape;
+            return { ...this.defs.get(shape.ref), nullable: shape.nullable };
+        });
+        if (resolved.some((member) => !member)) return null;
+        const kind = unionKind(resolved);
+        const nullable = resolved.some((member) => member.nullable);
+        if (kind === undefined && !nullable) return null;
+        return nullable ? { kind, nullable: true } : { kind };
     }
 
     /** A schema's own requirements, with `$ref` and `allOf` followed. */
@@ -154,14 +202,18 @@ class ShapeCompiler {
             parts.push(this.resolvedParts(branch));
         }
         parts.push(this.ownParts(schema));
-        return this.merge(parts, false, true);
+        return this.merge(parts, isNullable(schema), true);
     }
 
     /** The requirements a schema states directly. */
     ownParts(schema) {
-        const out = { kind: undefined, required: [], properties: {} };
+        const out = {
+            kind: declaredKind(schema),
+            required: [],
+            properties: {},
+        };
         if (hasType(schema, 'object') || schema.properties) {
-            out.kind = 'object';
+            out.kind ??= 'object';
             out.required = Array.isArray(schema.required)
                 ? [...schema.required]
                 : [];
@@ -178,12 +230,10 @@ class ShapeCompiler {
                 const values = this.compile(schema.additionalProperties);
                 if (values !== null) out.values = values;
             }
-        } else if (hasType(schema, 'array')) {
-            out.kind = 'array';
-            if (schema.items) {
-                const items = this.compile(schema.items);
-                if (items !== null) out.items = items;
-            }
+        }
+        if (hasType(schema, 'array') && schema.items) {
+            const items = this.compile(schema.items);
+            if (items !== null) out.items = items;
         }
         return out;
     }
@@ -208,7 +258,7 @@ class ShapeCompiler {
             if (part.items) merged.items = part.items;
             if (part.values) merged.values = part.values;
         }
-        if (raw) return merged;
+        if (raw) return { ...merged, nullable };
         return toShape(merged, nullable);
     }
 }
@@ -224,12 +274,7 @@ function toShape(merged, nullable) {
     const shape = {};
     const required = merged.required.slice().sort();
     const properties = sortedEntries(merged.properties);
-    const hasContent =
-        required.length > 0 ||
-        properties.length > 0 ||
-        merged.items !== undefined ||
-        merged.values !== undefined;
-    if (hasContent && merged.kind) shape.kind = merged.kind;
+    if (merged.kind !== undefined) shape.kind = merged.kind;
     if (required.length > 0) shape.required = required;
     if (properties.length > 0) {
         shape.properties = Object.fromEntries(properties);
@@ -252,19 +297,30 @@ function hasType(schema, type) {
         : schema.type === type;
 }
 
+/** A type list may also spell null. The nullable flag carries that separately. */
+function declaredKind(schema) {
+    if (!Array.isArray(schema.type)) return schema.type;
+    const nonNull = schema.type.filter((type) => type !== 'null');
+    if (nonNull.length === 0) return 'null';
+    return nonNull.length === 1 ? nonNull[0] : nonNull;
+}
+
+/** Keep the union's kinds only when each branch declares them. */
+function unionKind(branches) {
+    if (branches.some((branch) => branch.kind === undefined)) return undefined;
+    const kinds = [...new Set(branches.flatMap((branch) => branch.kind))];
+    if (kinds.length === 0) return 'null';
+    return kinds.length === 1 ? kinds[0] : kinds;
+}
+
 /** Whether a schema is the JSON null type. */
 function isNullType(schema) {
     return schema?.type === 'null';
 }
 
-/** Whether a union lists the null type among its branches. */
-function hasNullBranch(union) {
-    return Array.isArray(union) && union.some(isNullType);
-}
-
 /** Whether a schema's own `type` list admits null. */
 function isNullable(schema) {
-    return Array.isArray(schema.type) && schema.type.includes('null');
+    return hasType(schema, 'null');
 }
 
 /**
