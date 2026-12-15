@@ -3213,7 +3213,7 @@ components:
           description: Resolved human-readable label (always a plain string).
         required:
           type: boolean
-          description: Whether at least one concept is required for a valid marking.
+          description: Whether this category requires a concept on its own validation surface.
         single:
           type: boolean
           description: Whether only one concept can be selected in this category.
@@ -5069,8 +5069,8 @@ components:
             Validation surface of the rollup, using the scheme's scope ids. Names what the combined marking is, not what
             any one contributor was. Omitted, the rollup is a whole marking and every required category belonging to the
             marking as a whole must be covered by the combined result: a contributor that omits one is not faulted for
-            it. Given a scope id, the inputs are fragments of that one surface and only the required categories that
-            surface owns are demanded of the rollup.
+            it. A scope id selects which categories marked `required: true` must be covered. Matching
+            `whole.required_categories` conditions apply to the rollup regardless of surface.
       additionalProperties: false
       description: POST /v1/ctx/{ctxId}/{version?}/scheme/aggregate
     CtxSchemeCheckCoverageRequestBody:
@@ -5215,9 +5215,9 @@ components:
           type: string
           description: >-
             Validation surface: names which surface of a marking `input` is, using the scheme's scope ids. Omitted, the
-            input is a whole marking and every required category belonging to the marking as a whole must be covered.
-            Given a scope id, the input is that surface's fragment and only the required categories that surface owns
-            are demanded.
+            input is a whole marking and every required category belonging to the marking as a whole must be covered. A
+            scope id selects which categories marked `required: true` must be covered. A whole also needs every category
+            required by a matching `whole.required_categories` condition, regardless of surface.
         parts:
           type: array
           items:
@@ -5415,8 +5415,8 @@ components:
           description: >-
             Validation surface: names which surface of a marking the input is, using the scheme's scope ids. Omitted,
             the input is a whole marking and every required category belonging to the marking as a whole must be
-            covered. Given a scope id, the input is that surface's fragment and only the required categories that
-            surface owns are demanded.
+            covered. A scope id selects which categories marked `required: true` must be covered. A whole also needs
+            every category required by a matching `whole.required_categories` condition, regardless of surface.
         parts:
           type: array
           items:
@@ -5495,7 +5495,7 @@ components:
           type:
             - string
             - "null"
-          description: First authored document-wide marking, or null when absent.
+          description: First authored whole with its associated surfaces combined, or null when absent.
         wholes:
           type: array
           items:
@@ -5715,6 +5715,13 @@ components:
     DocumentMarkingRequirements:
       type: object
       properties:
+        wholeCategories:
+          type: array
+          items:
+            type: string
+          description: >-
+            Category ids required by the whole conditions that hold for this document. Omitted when no condition
+            requires a category.
         whole:
           type: boolean
           description: Whether an authored document-wide marking is required.
@@ -5897,6 +5904,13 @@ components:
     DocumentWholeOccurrence:
       type: object
       properties:
+        surfaces:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentWholeSurface"
+          description: >-
+            Separately located surfaces associated with this occurrence. Each has its own byte range in the original
+            document. Omitted when empty.
         marking:
           type: string
           description: The whole marking as the document writes it.
@@ -5916,6 +5930,32 @@ components:
         - end
         - offsetEncoding
       description: One authored document-wide marking occurrence.
+    DocumentWholeSurface:
+      type: object
+      properties:
+        surface:
+          type: string
+          description: Scheme surface id.
+        marking:
+          type: string
+          description: Text of this surface as written.
+        start:
+          type: integer
+          description: Zero-based inclusive UTF-8 byte offset.
+        end:
+          type: integer
+          description: Zero-based exclusive UTF-8 byte offset.
+        offsetEncoding:
+          type: string
+          const: utf-8-bytes
+          description: Offset encoding of the accepted document.
+      required:
+        - surface
+        - marking
+        - start
+        - end
+        - offsetEncoding
+      description: One surface of a whole marking at its original position in the document.
     EachAffix:
       type: object
       properties:
