@@ -22,6 +22,7 @@ export type { ErrorCode } from './errors';
 export { connectContext } from './connect';
 export type { ConnectContextArgs } from './connect';
 export type {
+    AggregateExplanation,
     AggregateResult,
     ExplanationTrace,
     ProcessResult,

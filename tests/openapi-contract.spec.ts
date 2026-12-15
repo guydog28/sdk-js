@@ -668,11 +668,16 @@ describe('openapi-contract: response deserialization', () => {
         },
     );
 
-    it('aggregate response deserialized without throwing', async () => {
+    it('aggregate preserves the engine decision and reason', async () => {
         captureFetch(corpusResult('ctx-scheme-aggregate.ok'));
         const client = makeClient();
-        const result = await client.scheme.aggregate(['A', 'B']);
-        expect(result).toBeDefined();
+        const result = await client.scheme.aggregate(['OPEN', 'SENSITIVE']);
+        expect(result.explanations).toContainEqual({
+            category: 'level',
+            concepts: ['SENSITIVE'],
+            operation: 'max',
+            reason: 'Selected the highest severity.',
+        });
     });
 
     it('scan response deserialized without throwing', async () => {
