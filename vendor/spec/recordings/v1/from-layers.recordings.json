@@ -43,6 +43,16 @@
           }
         ],
         "errors": [],
+        "explanations": [
+          {
+            "category": "level",
+            "concepts": [
+              "HIGH"
+            ],
+            "operation": "max",
+            "reason": "Selected the highest severity."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "CRITICAL",
@@ -387,6 +397,16 @@
           }
         ],
         "errors": [],
+        "explanations": [
+          {
+            "category": "level",
+            "concepts": [
+              "HIGH"
+            ],
+            "operation": "max",
+            "reason": "Selected the highest severity."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "HIGH",
@@ -790,6 +810,16 @@
           }
         ],
         "errors": [],
+        "explanations": [
+          {
+            "category": "level",
+            "concepts": [
+              "LOW"
+            ],
+            "operation": "min",
+            "reason": "Selected the lowest severity."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "LOW",

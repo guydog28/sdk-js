@@ -1,6 +1,63 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "definitions": {
+        "AggregateExplanation": {
+            "description": "One decision in a rollup. Later steps can replace an intermediate result. Read the final marking from the result that carries these decisions.",
+            "properties": {
+                "categories": {
+                    "description": "Category ids considered together by a cross-category operation.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "category": {
+                    "description": "Id of the category the decision concerns.",
+                    "type": "string"
+                },
+                "concepts": {
+                    "description": "Concept ids selected or affected by the operation.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "fallbackApplied": {
+                    "description": "Id of the concept the scheme substituted for the intersection.",
+                    "type": "string"
+                },
+                "intersection": {
+                    "description": "Concept ids common to the contributors before any fallback. An empty array means they shared no concept in the intersection.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "operation": {
+                    "description": "The rollup operator or pipeline action that made the decision.",
+                    "type": "string"
+                },
+                "pipelineId": {
+                    "description": "Id of the rollup pipeline that made this decision.",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Why the operation produced this outcome for the contributing markings.",
+                    "type": "string"
+                },
+                "schemeId": {
+                    "description": "Target scheme id when the evaluation combines results from several schemes.",
+                    "type": "string"
+                },
+                "step": {
+                    "description": "One-based position of the step within its pipeline.",
+                    "minimum": 1,
+                    "type": "integer"
+                }
+            },
+            "required": ["operation", "category", "reason"],
+            "type": "object"
+        },
         "Assertion": {
             "description": "A concept asserted in a category during processing, with how it was produced and where it came from.\n\nAssertions are the core data unit flowing through the engine pipeline. `confidence` records how the assertion was produced: `'certain'` when read or handed in as stated, `'inferred'` when an inference rule added it, and `'repaired'` when the engine added or rewrote it while repairing the marking. `source` says where the assertion came from.",
             "properties": {
@@ -309,6 +366,13 @@
             "description": "The constraints the combined marking violates.",
             "items": {
                 "$ref": "#/definitions/ValidationError"
+            },
+            "type": "array"
+        },
+        "explanations": {
+            "description": "Decisions that produced the combined marking, in execution order.",
+            "items": {
+                "$ref": "#/definitions/AggregateExplanation"
             },
             "type": "array"
         },

@@ -721,6 +721,16 @@
                                 "covered": false,
                                 "excess": [],
                                 "excessLabels": [],
+                                "explanations": [
+                                    {
+                                        "category": "level",
+                                        "concepts": [
+                                            "SENSITIVE"
+                                        ],
+                                        "operation": "max",
+                                        "reason": "Selected the highest severity."
+                                    }
+                                ],
                                 "missing": [
                                     {
                                         "categoryId": "level",
@@ -743,6 +753,16 @@
                                         "covered": false,
                                         "excess": [],
                                         "excessLabels": [],
+                                        "explanations": [
+                                            {
+                                                "category": "level",
+                                                "concepts": [
+                                                    "SENSITIVE"
+                                                ],
+                                                "operation": "max",
+                                                "reason": "Selected the highest severity."
+                                            }
+                                        ],
                                         "missing": [
                                             {
                                                 "categoryId": "level",
@@ -1287,6 +1307,16 @@
                                 "covered": false,
                                 "excess": [],
                                 "excessLabels": [],
+                                "explanations": [
+                                    {
+                                        "category": "level",
+                                        "concepts": [
+                                            "HIGH"
+                                        ],
+                                        "operation": "max",
+                                        "reason": "Selected the highest severity."
+                                    }
+                                ],
                                 "missing": [
                                     {
                                         "categoryId": "level",
@@ -1309,6 +1339,16 @@
                                         "covered": false,
                                         "excess": [],
                                         "excessLabels": [],
+                                        "explanations": [
+                                            {
+                                                "category": "level",
+                                                "concepts": [
+                                                    "HIGH"
+                                                ],
+                                                "operation": "max",
+                                                "reason": "Selected the highest severity."
+                                            }
+                                        ],
                                         "missing": [
                                             {
                                                 "categoryId": "level",
@@ -1697,6 +1737,16 @@
                                     "covered": false,
                                     "excess": [],
                                     "excessLabels": [],
+                                    "explanations": [
+                                        {
+                                            "category": "level",
+                                            "concepts": [
+                                                "HIGH"
+                                            ],
+                                            "operation": "max",
+                                            "reason": "Selected the highest severity."
+                                        }
+                                    ],
                                     "missing": [
                                         {
                                             "categoryId": "level",
@@ -2266,6 +2316,16 @@
                                     "covered": false,
                                     "excess": [],
                                     "excessLabels": [],
+                                    "explanations": [
+                                        {
+                                            "category": "level",
+                                            "concepts": [
+                                                "HIGH"
+                                            ],
+                                            "operation": "max",
+                                            "reason": "Selected the highest severity."
+                                        }
+                                    ],
                                     "missing": [
                                         {
                                             "categoryId": "level",
@@ -2287,6 +2347,16 @@
                                             "covered": false,
                                             "excess": [],
                                             "excessLabels": [],
+                                            "explanations": [
+                                                {
+                                                    "category": "level",
+                                                    "concepts": [
+                                                        "HIGH"
+                                                    ],
+                                                    "operation": "max",
+                                                    "reason": "Selected the highest severity."
+                                                }
+                                            ],
                                             "missing": [
                                                 {
                                                     "categoryId": "level",
@@ -2304,6 +2374,16 @@
                                             "covered": false,
                                             "excess": [],
                                             "excessLabels": [],
+                                            "explanations": [
+                                                {
+                                                    "category": "level",
+                                                    "concepts": [
+                                                        "HIGH"
+                                                    ],
+                                                    "operation": "max",
+                                                    "reason": "Selected the highest severity."
+                                                }
+                                            ],
                                             "missing": [
                                                 {
                                                     "categoryId": "level",
@@ -4822,6 +4902,16 @@
                             }
                         ],
                         "errors": [],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "SENSITIVE"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
                         "notices": [],
                         "proposedFixes": [],
                         "rendered": "SENSITIVE",
@@ -4914,6 +5004,16 @@
                             }
                         ],
                         "errors": [],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "SENSITIVE"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
                         "notices": [],
                         "proposedFixes": [],
                         "rendered": "SENSITIVE",
@@ -5591,6 +5691,16 @@
                         "covered": true,
                         "excess": [],
                         "excessLabels": [],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "OPEN"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
                         "missing": [],
                         "missingLabels": [],
                         "rendered": "OPEN"
@@ -5666,6 +5776,24 @@
                         "excessLabels": [
                             "ALPHA",
                             "CHARLIE"
+                        ],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "OPEN"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            },
+                            {
+                                "category": "share",
+                                "intersection": [
+                                    "BRAVO"
+                                ],
+                                "operation": "intersection",
+                                "reason": "Kept the concepts shared by every participating input after rollup preparation."
+                            }
                         ],
                         "missing": [],
                         "missingLabels": [],
@@ -5748,6 +5876,51 @@
                             "SHARED",
                             "ALPHA",
                             "CHARLIE"
+                        ],
+                        "explanations": [
+                            {
+                                "category": "mode",
+                                "operation": "pipeline",
+                                "pipelineId": "release",
+                                "reason": "Matched because mode contains SHARED.",
+                                "step": 2
+                            },
+                            {
+                                "category": "share",
+                                "intersection": [
+                                    "ALPHA",
+                                    "BRAVO"
+                                ],
+                                "operation": "intersect",
+                                "pipelineId": "release",
+                                "reason": "Found the concepts shared by every contributor with a participating list.",
+                                "step": 2
+                            },
+                            {
+                                "category": "share",
+                                "operation": "clear_categories",
+                                "pipelineId": "release",
+                                "reason": "Skipped the ordinary rollup so it cannot restore values excluded by this step.",
+                                "step": 2
+                            },
+                            {
+                                "category": "mode",
+                                "concepts": [
+                                    "SHARED"
+                                ],
+                                "operation": "union",
+                                "pipelineId": "release",
+                                "reason": "Combined the concepts from all contributors before the final exclusions.",
+                                "step": 2
+                            },
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "OPEN"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
                         ],
                         "missing": [
                             {
@@ -5839,6 +6012,51 @@
                             "SHARED",
                             "ALPHA",
                             "BRAVO"
+                        ],
+                        "explanations": [
+                            {
+                                "category": "mode",
+                                "operation": "pipeline",
+                                "pipelineId": "controls",
+                                "reason": "Matched because mode contains VIEW.",
+                                "step": 5
+                            },
+                            {
+                                "category": "view",
+                                "intersection": [
+                                    "ALPHA",
+                                    "BRAVO"
+                                ],
+                                "operation": "intersect",
+                                "pipelineId": "controls",
+                                "reason": "Found the concepts shared by every contributor with a participating list.",
+                                "step": 5
+                            },
+                            {
+                                "category": "view",
+                                "operation": "clear_categories",
+                                "pipelineId": "controls",
+                                "reason": "Skipped the ordinary rollup so it cannot restore values excluded by this step.",
+                                "step": 5
+                            },
+                            {
+                                "category": "mode",
+                                "concepts": [
+                                    "VIEW"
+                                ],
+                                "operation": "union",
+                                "pipelineId": "controls",
+                                "reason": "Combined the concepts from all contributors before the final exclusions.",
+                                "step": 5
+                            },
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "OPEN"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
                         ],
                         "missing": [],
                         "missingLabels": [],
@@ -8336,6 +8554,24 @@
                             }
                         ],
                         "errors": [],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "SENSITIVE"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            },
+                            {
+                                "category": "handling",
+                                "concepts": [
+                                    "EXPORT"
+                                ],
+                                "operation": "union",
+                                "reason": "Kept every distinct value from the participating inputs."
+                            }
+                        ],
                         "notices": [],
                         "proposedFixes": [],
                         "rendered": "SENSITIVE / EXPORT",

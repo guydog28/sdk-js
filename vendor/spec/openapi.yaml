@@ -1564,13 +1564,15 @@ paths:
       summary: Aggregate marking strings in a context
       description: >-
         Rolls markings up into the one whole marking that covers them, using the context's composed scheme rollup rules.
-        With no `context` the inputs are read as wholes, as in an aggregate such as the documents in a folder; `context`
-        names the role the inputs are read in, and `{ role: 'part', partOf }` reads each as a part of that whole, as in
-        a whole's parts rollup. Supply either `inputs` (marking strings) or `assertionSets` (already-parsed assertion
-        arrays for lossless transport of scope-only assertions and capture values): exactly one, not both. The :version
-        segment may be omitted to default to "latest". A deployment bounds the request body and the work one call may
-        spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and a call that reaches its work
-        ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial or invalid result.
+        Read `explanations` for the decisions behind the combined marking, including which concepts survived an
+        intersection and why a fallback applied. With no `context` the inputs are read as wholes, as in an aggregate
+        such as the documents in a folder; `context` names the role the inputs are read in, and `{ role: 'part', partOf
+        }` reads each as a part of that whole, as in a whole's parts rollup. Supply either `inputs` (marking strings) or
+        `assertionSets` (already-parsed assertion arrays for lossless transport of scope-only assertions and capture
+        values): exactly one, not both. The :version segment may be omitted to default to "latest". A deployment bounds
+        the request body and the work one call may spend: a body over its size limit is refused with 413 and code
+        `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`, never answered
+        with a partial or invalid result.
       tags:
         - context
         - scheme
@@ -2804,9 +2806,63 @@ components:
         - comparisons
         - rule
       description: Result of evaluating a single qualified access rule entry.
+    AggregateExplanation:
+      type: object
+      properties:
+        operation:
+          type: string
+          description: The rollup operator or pipeline action that made the decision.
+        category:
+          type: string
+          description: Id of the category the decision concerns.
+        reason:
+          type: string
+          description: Why the operation produced this outcome for the contributing markings.
+        concepts:
+          type: array
+          items:
+            type: string
+          description: Concept ids selected or affected by the operation.
+        intersection:
+          type: array
+          items:
+            type: string
+          description: >-
+            Concept ids common to the contributors before any fallback. An empty array means they shared no concept in
+            the intersection.
+        categories:
+          type: array
+          items:
+            type: string
+          description: Category ids considered together by a cross-category operation.
+        fallbackApplied:
+          type: string
+          description: Id of the concept the scheme substituted for the intersection.
+        schemeId:
+          type: string
+          description: Target scheme id when the evaluation combines results from several schemes.
+        pipelineId:
+          type: string
+          description: Id of the rollup pipeline that made this decision.
+        step:
+          type: integer
+          description: One-based position of the step within its pipeline.
+          minimum: 1
+      required:
+        - operation
+        - category
+        - reason
+      description: >-
+        One decision in a rollup. Later steps can replace an intermediate result. Read the final marking from the result
+        that carries these decisions.
     AggregateResult:
       type: object
       properties:
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: Decisions that produced the combined marking, in execution order.
         assertions:
           type: array
           items:
@@ -3266,6 +3322,11 @@ components:
     CheckCoverageResult:
       type: object
       properties:
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: Decisions that produced the children's rollup in `rendered`, in execution order.
         covered:
           type: boolean
           description: >-
@@ -5935,6 +5996,13 @@ components:
     EvaluationResult:
       type: object
       properties:
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: >-
+            Decisions that combined the contributing rules' markings, in execution order within each target scheme. In a
+            compiled result, the decisions appear on the compiled result itself.
         guideId:
           type: string
           description: The id of the guide evaluated. Absent when the result combines several guides.
@@ -5992,6 +6060,13 @@ components:
     ExplanationTrace:
       type: object
       properties:
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: >-
+            How the supplied `parts` combined for comparison with the whole. Omitted when the engine made no rollup
+            decisions for those parts.
         input:
           type: string
           description: The marking text the explanation was asked for, as given.
@@ -6398,6 +6473,11 @@ components:
     GuideCompiledResult:
       type: object
       properties:
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: Decisions that combined the contributing rules' markings, in execution order.
         assertions:
           type: array
           items:
@@ -7798,6 +7878,13 @@ components:
     ProcessResult:
       type: object
       properties:
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: >-
+            How the supplied `parts` combined for comparison with the whole. Omitted when the engine made no rollup
+            decisions for those parts.
         assertions:
           type: array
           items:
@@ -9493,6 +9580,13 @@ components:
     ValidateResult:
       type: object
       properties:
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: >-
+            How the supplied `parts` combined for comparison with the whole. Omitted when the engine made no rollup
+            decisions for those parts.
         assertions:
           type: array
           items:

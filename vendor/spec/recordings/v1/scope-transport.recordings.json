@@ -29,6 +29,32 @@
           }
         ],
         "errors": [],
+        "explanations": [
+          {
+            "category": "level",
+            "concepts": [
+              "HIGH"
+            ],
+            "operation": "max",
+            "reason": "Selected the highest severity."
+          },
+          {
+            "category": "authority",
+            "concepts": [
+              "AUTH-X"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          },
+          {
+            "category": "origin",
+            "concepts": [
+              "ORIG"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "HIGH",
@@ -57,6 +83,16 @@
             "message": "Authority is required."
           }
         ],
+        "explanations": [
+          {
+            "category": "origin",
+            "concepts": [
+              "ORIG"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "ORIG=ABCXYZ",
@@ -78,6 +114,16 @@
           }
         ],
         "errors": [],
+        "explanations": [
+          {
+            "category": "authority",
+            "concepts": [
+              "AUTH-X"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "AUTH-X",
@@ -154,6 +200,32 @@
           }
         ],
         "errors": [],
+        "explanations": [
+          {
+            "category": "level",
+            "concepts": [
+              "HIGH"
+            ],
+            "operation": "max",
+            "reason": "Selected the highest severity."
+          },
+          {
+            "category": "authority",
+            "concepts": [
+              "AUTH-X"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          },
+          {
+            "category": "origin",
+            "concepts": [
+              "ORIG"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "HIGH/AUTH-X/ORIG=ABCXYZ",
@@ -245,6 +317,32 @@
           }
         ],
         "errors": [],
+        "explanations": [
+          {
+            "category": "level",
+            "concepts": [
+              "HIGH"
+            ],
+            "operation": "max",
+            "reason": "Selected the highest severity."
+          },
+          {
+            "category": "authority",
+            "concepts": [
+              "AUTH-X"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          },
+          {
+            "category": "origin",
+            "concepts": [
+              "ORIG"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
+          }
+        ],
         "notices": [],
         "proposedFixes": [],
         "rendered": "HIGH/AUTH-X/ORIG=ABCXYZ",
@@ -444,6 +542,16 @@
             "categoryId": "level",
             "constraintId": "_required-category:level",
             "message": "Level is required."
+          }
+        ],
+        "explanations": [
+          {
+            "category": "origin",
+            "concepts": [
+              "ORIG"
+            ],
+            "operation": "union",
+            "reason": "Kept every distinct value from the participating inputs."
           }
         ],
         "notices": [],
