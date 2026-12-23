@@ -154,6 +154,7 @@ paths:
           $ref: "#/components/responses/GatewayTimeout"
       parameters:
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
   /v1/ctx/{ctxId}:
     get:
       operationId: ctxVersions
@@ -172,6 +173,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Available versions for the context
@@ -227,6 +229,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Resolved context decomposition
@@ -326,6 +329,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -417,6 +421,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -515,6 +520,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Scheme summary
@@ -590,6 +596,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Concept list
@@ -666,6 +673,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Category list
@@ -743,6 +751,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Render format list
@@ -819,6 +828,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Scope definitions, empty when none are declared
@@ -894,6 +904,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Label preset list
@@ -972,6 +983,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1053,6 +1065,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1138,6 +1151,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1220,6 +1234,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1295,6 +1310,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1369,6 +1385,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1444,6 +1461,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Scheme view
@@ -1518,6 +1536,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1595,6 +1614,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1675,6 +1695,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1755,6 +1776,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1833,6 +1855,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -1918,6 +1941,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -2015,6 +2039,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Concept description
@@ -2093,6 +2118,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -2169,6 +2195,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -2237,6 +2264,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Every access rule in the context
@@ -2305,6 +2333,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -2376,6 +2405,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -2461,6 +2491,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Guide view
@@ -2531,6 +2562,7 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       requestBody:
         required: true
         content:
@@ -2603,6 +2635,7 @@ paths:
             type: string
         - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
+        - $ref: "#/components/parameters/ComponentId"
       responses:
         "200":
           description: Every crosswalk in the context
@@ -9612,6 +9645,19 @@ components:
         pattern: ^[\x21-\x7e]{1,128}$
         maxLength: 128
       example: case-intake-portal
+    ComponentId:
+      name: x-ezclassify-component-id
+      in: header
+      required: false
+      description: >
+        Optional caller label for finding decisions in Studio. Use the same application ID across a product and distinct
+        component IDs such as web and worker to narrow a search. Either header works independently. Use stable,
+        non-sensitive labels. Neither grants access.
+      schema:
+        type: string
+        pattern: ^[\x21-\x7e]{1,128}$
+        maxLength: 128
+      example: worker
     IfNoneMatch:
       name: If-None-Match
       in: header
